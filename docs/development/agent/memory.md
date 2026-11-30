@@ -95,6 +95,14 @@ Synthetic browser JavaScript and selfsigned-TLS negative checks pass on amd64;
 public-source rebuild scan reports zero records with the2026-10-24 database.
 See docs/deployment/flaresolverr.md. No private deployment data belongs here.
 
+## Alpine package pins
+
+Check Alpine's current v3.24 indexes for x86_64 and aarch64 when a pinned
+package disappears. qBittorrent pins `python3`, `pyc`, `python3-pyc`, and
+`python3-pycache-pyc0` to the same revision. Keep the `libexpat` pin aligned
+across qBittorrent and FlareSolverr. A base image digest freezes the image,
+while `apk add --no-cache` resolves packages against the current index.
+
 ## Container security updates, 2026-11-22
 
 All four image recipes pin Alpine `libcrypto3` and `libssl3` to `3.5.9-r1`,
