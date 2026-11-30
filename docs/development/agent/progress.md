@@ -1,5 +1,19 @@
 # Project Progress
 
+## 2026-11-30 — Added private Telegram torrent attachments
+
+- The source build accepts `.torrent` attachments from allowlisted users in
+  private chats. The latest prompt expires after 15 minutes. Only its owner can
+  confirm it, and confirmation downloads the file from Telegram within the
+  configured metainfo limits.
+- The bot validates metainfo and shares the Jackett flow's hash checks, duplicate
+  detection and watch enrollment. Updated English and Russian help and setup.
+- `make check` passed 686 tests, Ruff, compilation and dependency checks.
+  `make integration` passed against disposable qBittorrent 5.3.0, including
+  multipart upload, duplicate detection, restart recovery and rollback.
+  Telegram attachment handling was verified offline with synthetic updates.
+  The published v0.4.2 image predates this change.
+
 ## 2026-11-22 — Published immutable GHCR images for v0.4.2
 
 - [PR #9](https://github.com/Nerfagol/qbitbot/pull/9) merged the security fixes.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Allow authorized users to send a `.torrent` attachment to the bot in a private
+  Telegram chat and confirm it for download in qBittorrent.
+
 ## 0.4.2 — 2026-11-22
 
 - Update the OpenSSL libraries in all four container images to Alpine

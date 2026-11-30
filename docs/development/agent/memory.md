@@ -5,6 +5,10 @@
 Watch subscriptions and pending notices use SQLite schema v1; health cards use a
 separate sibling database. Search and dashboard action sessions are ephemeral.
 Control handlers are sequential; slow search/add work runs once per user in background.
+Manual `.torrent` attachments are accepted in private chats from allowlisted users.
+The latest prompt per user keeps only Telegram file metadata and expires after 15
+minutes. Fetch only after consuming its owner/chat/message-bound confirmation.
+Manual and Jackett additions share qBittorrent hash checks and watch enrollment.
 
 ## Conventions
 
