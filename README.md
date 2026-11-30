@@ -14,6 +14,8 @@ to services you already operate.
 ## What it does
 
 - Search Jackett, choose quality/size filters, compare release details and confirm a download.
+- Send a `.torrent` file in a private chat with the bot and press **Download** to
+  add it from anywhere. Available in source builds after v0.4.2.
 - Use compact numbered buttons, progress cards, pause/resume and confirmed deletion.
 - Receive completion notifications and keep an hourly service-health card.
 - Detect English/Russian from Telegram or save a preference with `/language`.
@@ -21,8 +23,7 @@ to services you already operate.
 
 All allowlisted users administer the entire connected qBittorrent library. Deletion
 removes the torrent **and its files**, after confirmation. Jackett indexers require
-manual setup; no tracker accounts or credentials are supplied. Direct Telegram file
-uploads and media-app integration are outside this release.
+manual setup; no tracker accounts or credentials are supplied.
 
 ## Installation
 

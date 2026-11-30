@@ -67,6 +67,18 @@ through SSH or set `WEB_BIND_ADDRESS` to the host's specific LAN address and sec
 access there. Setting `0.0.0.0` exposes them on all host interfaces; do not expose
 them directly to the Internet. Peer ports are separate TCP/UDP mappings.
 
+## Add a .torrent file from Telegram
+
+In a source build after v0.4.2, send a `.torrent` file as an attachment in your
+private chat with the bot and press **Download**. Your Telegram account must be
+allowlisted. You can do this away from home as long as the bot can reach Telegram
+and qBittorrent. The qBittorrent Web UI can stay on your local network.
+
+The bot checks qBittorrent for the same torrent before adding it and can notify
+you when the download completes. The file size limit is
+`TORRENT_FETCH_MAX_BYTES` (8 MiB by default). Confirm the latest file you sent
+within 15 minutes, or send it again for a new confirmation.
+
 ## Existing qBittorrent and Jackett
 
 Copy only `config/bot.env.example` to `bot.env`, fill the credentials/allowlist and set

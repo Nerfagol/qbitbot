@@ -109,12 +109,21 @@ def build_application(settings, *, env=None, handlers=None):
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, handlers.dispatch_search)
     )
+    application.add_handler(
+        MessageHandler(
+            filters.UpdateType.MESSAGE
+            & filters.ChatType.PRIVATE
+            & filters.Document.FileExtension("torrent"),
+            handlers.on_torrent_document,
+        )
+    )
     for pattern, callback in (
         (r"^lang:", handlers.on_language),
         (r"^nav:", handlers.on_navigation),
         (r"^dl:", handlers.on_downloads),
         (r"^health:", handlers.on_health),
         (r"^go:", handlers.on_torrent_link),
+        (r"^upload:", handlers.on_torrent_upload_choice),
     ):
         application.add_handler(CallbackQueryHandler(callback, pattern=pattern))
     application.add_handler(CallbackQueryHandler(handlers.dispatch_pick))

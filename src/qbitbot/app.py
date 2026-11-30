@@ -7,6 +7,7 @@ import requests
 import base64
 import binascii
 import re
+import secrets
 import io
 import hmac
 import json
@@ -20,12 +21,13 @@ from qbitbot.language_ui import LanguagePicker, command_list, set_private_comman
 from qbitbot.health import HealthManager, check_jackett, check_qbit
 from qbitbot.watch_store import WatchStore
 from qbitbot.downloads import download_location, title as download_title, identity, torrent_link, link_hash, DownloadHealth, DownloadsDashboard, download_progress, download_status, progress_percent
-from qbitbot.search_ui import SearchBrowser, SearchResults
+from qbitbot.search_ui import SearchBrowser, SearchResults, compact
 from qbitbot.monitoring import WatchManager, WatchStopped, SearchJobs
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode, unquote, urljoin
 from typing import List, Dict, Optional, Tuple, Set
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, InputFile, BotCommand, MenuButtonCommands
+from telegram.constants import ChatType
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 
@@ -413,20 +415,23 @@ def torrent_infohashes(data: bytes) -> Set[str]:
 async def qbit_add_and_confirm(url: str, title_hint: str = "") -> Dict:
     """Add only identifiable torrents, then confirm the exact metadata hash."""
     kind = url_kind(url)
-    fetched = None
-    t_hash = magnet_infohash_hex(url)
     if kind == "http":
         magnet = await asyncio.to_thread(resolve_http_redirect_to_magnet_sync, url)
         if magnet:
             return await qbit_add_and_confirm(magnet, title_hint=title_hint)
         fetched = await asyncio.to_thread(download_torrent_file_sync, url)
         hashes = torrent_infohashes(fetched["bytes"])
-    elif kind == "magnet" and t_hash:
-        hashes = {t_hash}
-    else:
-        # Never infer identity from another client's simultaneous addition.
-        return {"ok": False, "hash": None, "info": None, "add_reply": ""}
+        return await qbit_add_for_hashes(
+            hashes, qbit_add_file_sync, fetched["bytes"], fetched.get("filename") or "download.torrent",
+        )
+    t_hash = magnet_infohash_hex(url)
+    if kind == "magnet" and t_hash:
+        return await qbit_add_for_hashes({t_hash}, qbit_add_sync, url)
+    return {"ok": False, "hash": None, "info": None, "add_reply": ""}
 
+
+async def qbit_add_for_hashes(hashes, add_sync, *args):
+    """Check for duplicates and confirm the target without guessing from recent additions."""
     async def find_target():
         infos = await asyncio.to_thread(qbit_torrents_info_sync, hashes="|".join(sorted(hashes)), limit=None)
         return next((t for t in infos if str(t.get("hash") or "").lower() in hashes), None)
@@ -434,10 +439,7 @@ async def qbit_add_and_confirm(url: str, title_hint: str = "") -> Dict:
     existing = await find_target()
     if existing:
         return {"ok": False, "already_exists": True, "hash": existing["hash"], "info": existing, "add_reply": ""}
-    if fetched:
-        reply = await asyncio.to_thread(qbit_add_file_sync, fetched["bytes"], fetched.get("filename") or "download.torrent")
-    else:
-        reply = await asyncio.to_thread(qbit_add_sync, url)
+    reply = await asyncio.to_thread(add_sync, *args)
     for _ in range(20):
         info = await find_target()
         if info:
@@ -845,6 +847,118 @@ async def on_torrent_link(update, context):
     await downloads_dashboard(language_service(context).for_user).detail(event, context, info, 0, initial=True)
 
 
+async def on_torrent_document(update, context):
+    if not allowed(update) or update.effective_chat.type != ChatType.PRIVATE:
+        return
+    document = update.message.document
+    language = language_for_update(update, context)
+    if document.file_size is not None and document.file_size > TORRENT_FETCH_MAX_BYTES:
+        await update.message.reply_text(
+            tr("upload.too_large", language, limit=human_size(TORRENT_FETCH_MAX_BYTES))
+        )
+        return
+
+    token = secrets.token_hex(8)
+    confirm, cancel = f"upload:add:{token}", f"upload:cancel:{token}"
+    name = compact(document.file_name, 300)
+    prompt = await update.message.reply_text(
+        tr("upload.confirm", language, name=name),
+        reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton(tr("search.download", language), callback_data=confirm),
+            InlineKeyboardButton(tr("download.cancel", language), callback_data=cancel),
+        ]]),
+        parse_mode=None,
+    )
+    context.user_data["torrent_upload"] = {
+        "user": update.effective_user.id, "chat": update.effective_chat.id,
+        "message": prompt.message_id, "expires": time.monotonic() + SEARCH_TTL_SEC,
+        "confirm": confirm, "cancel": cancel, "file_id": document.file_id,
+        "size": document.file_size, "name": name,
+    }
+
+
+async def on_torrent_upload_choice(update, context):
+    query = update.callback_query
+    message = query.message
+    if (not allowed(update) or update.effective_chat is None
+            or update.effective_chat.type != ChatType.PRIVATE
+            or message is None or not message.is_accessible):
+        await query.answer()
+        return
+    language = language_for_update(update, context)
+    pending = context.user_data.get("torrent_upload")
+    if not (
+        pending and pending["user"] == update.effective_user.id
+        and pending["chat"] == update.effective_chat.id and pending["message"] == message.message_id
+        and time.monotonic() < pending["expires"]
+        and query.data in (pending["confirm"], pending["cancel"])
+    ):
+        await query.answer()
+        await message.reply_text(tr("upload.stale", language))
+        return
+
+    confirmed = query.data == pending["confirm"]
+    jobs = search_jobs(context)
+    if confirmed and jobs.busy(update.effective_user.id):
+        await jobs.unavailable(update)
+        return
+    del context.user_data["torrent_upload"]
+    await query.answer()
+    if confirmed:
+        await jobs.start(update, context, lambda event, ctx: add_torrent_document(event, ctx, pending))
+    else:
+        await message.edit_text(tr("upload.cancelled", language), reply_markup=None)
+
+
+async def add_torrent_document(update, context, pending):
+    message = update.callback_query.message
+    language = language_for_update(update, context)
+    await message.edit_text(tr("search.adding", language), reply_markup=None)
+    data = None
+    try:
+        async with asyncio.timeout(TORRENT_FETCH_TIMEOUT_SEC):
+            file = await context.bot.get_file(pending["file_id"])
+            sizes = [size for size in (pending["size"], file.file_size) if size is not None]
+            if sizes and max(sizes) <= TORRENT_FETCH_MAX_BYTES:
+                data = await file.download_as_bytearray()
+    except (TelegramError, TimeoutError, RuntimeError, OSError):
+        await message.edit_text(tr("upload.fetch_failed", language))
+        return
+    if not sizes:
+        await message.edit_text(tr("upload.fetch_failed", language))
+        return
+    if data is None or len(data) > TORRENT_FETCH_MAX_BYTES:
+        await message.edit_text(
+            tr("upload.too_large", language, limit=human_size(TORRENT_FETCH_MAX_BYTES))
+        )
+        return
+    try:
+        data = bytes(data)
+        hashes = await asyncio.to_thread(torrent_infohashes, data)
+    except ValueError:
+        await message.edit_text(tr("upload.invalid", language))
+        return
+
+    try:
+        result = await qbit_add_for_hashes(hashes, qbit_add_file_sync, data)
+    except Exception:
+        result = {}
+    outcome = await track_addition(update, context, result, pending["name"])
+    status = outcome["status"]
+    if status == "uncertain":
+        text = tr("search.uncertain", language) + tr("search.check_before_retry", language)
+    else:
+        text = f"{tr('search.' + status, language)}\n\n{pending['name']}"
+        if outcome["watching"] is not None:
+            text += tr("search.watching" if outcome["watching"] else "search.watch_uncertain", language)
+    await message.edit_text(
+        text, parse_mode=None, reply_markup=torrent_navigation(
+            result["info"] if outcome.get("target") else {},
+            update.effective_user.id, update.effective_chat.id, language=language,
+        ),
+    )
+
+
 async def on_pick(update: Update, context: ContextTypes.DEFAULT_TYPE):
     language_for_update(update, context)
     await search_browser(language_service(context).for_user).callback(update, context)
@@ -857,6 +971,10 @@ async def add_selected(update, context, item):
     except Exception:
         return {"status": "uncertain"}
 
+    return await track_addition(update, context, res, item["title"])
+
+
+async def track_addition(update, context, res, title):
     exists = bool(res.get("already_exists"))
     if not exists and not (res.get("ok") and res.get("hash")):
         # Never turn an HTTP acknowledgement or raw diagnostics into a success claim.
@@ -865,7 +983,7 @@ async def add_selected(update, context, item):
     watching = None
     if res.get("hash") and (not exists or not is_completed(info)):
         watching = await subscribe_selection(
-            update, context, res["hash"], info.get("name") or item["title"],
+            update, context, res["hash"], info.get("name") or title,
         )
     return {"status": "exists" if exists else "added", "watching": watching,
             "target": identity(info) if info.get("hash") == res.get("hash") and info.get("hash") else None}

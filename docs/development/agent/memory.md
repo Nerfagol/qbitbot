@@ -5,6 +5,10 @@
 Watch subscriptions and pending notices use SQLite schema v1; health cards use a
 separate sibling database. Search and dashboard action sessions are ephemeral.
 Control handlers are sequential; slow search/add work runs once per user in background.
+Manual `.torrent` attachments are accepted in private chats from allowlisted users.
+The latest prompt per user keeps only Telegram file metadata and expires after 15
+minutes. Fetch only after consuming its owner/chat/message-bound confirmation.
+Manual and Jackett additions share qBittorrent hash checks and watch enrollment.
 
 ## Conventions
 
@@ -296,6 +300,9 @@ digest, rootfs layer diff IDs and revision labels instead of assuming IDs match.
 After stopping a poller, QNAP's running-container listing can briefly lag its
 stopped state. Boundedly wait for no state-volume writers, then also verify the
 specific container's Running=false; never bypass this backup safety condition.
+For bot-only NAS rollouts, verify the resolved Compose diff changes only the bot
+image and retain the prior image and private configuration. Compare the companion
+container IDs and start times after replacement to confirm their continuity.
 
 ## Health acknowledgement and search acceptance, 2026-11-07
 
