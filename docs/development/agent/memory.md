@@ -292,6 +292,9 @@ digest, rootfs layer diff IDs and revision labels instead of assuming IDs match.
 After stopping a poller, QNAP's running-container listing can briefly lag its
 stopped state. Boundedly wait for no state-volume writers, then also verify the
 specific container's Running=false; never bypass this backup safety condition.
+For bot-only NAS rollouts, verify the resolved Compose diff changes only the bot
+image and retain the prior image and private configuration. Compare the companion
+container IDs and start times after replacement to confirm their continuity.
 
 ## Health acknowledgement and search acceptance, 2026-11-07
 

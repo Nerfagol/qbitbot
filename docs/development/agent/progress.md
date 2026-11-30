@@ -1,5 +1,21 @@
 # Project Progress
 
+## 2026-11-30 — Deployed Telegram torrent attachments to the NAS
+
+- Owner authorized the rollout after tests passed. Revision `14835dd` passed
+  686 tests, `make compose-check`, and disposable `make integration` with
+  qBittorrent 5.3.0 and rollback.
+- Built and transferred the Linux amd64 bot image `qbitbot-nas-update-14835dd:bot`.
+  The transfer checksum, image config and layers, and installed source and
+  catalog hashes matched. Replaced only the bot.
+- Retained the previous image and private configuration. Verified offline
+  backups of all three SQLite databases and compared state with the candidate
+  reader before restarting the bot.
+- Verified authenticated readiness, the Telegram bot identity and both command
+  menus, a single state writer, database integrity, and existing torrents.
+  qBittorrent, Jackett, and FlareSolverr retained their container and start
+  identities. A live Telegram attachment was outside these automated checks.
+
 ## 2026-11-30 — Added private Telegram torrent attachments
 
 - The source build accepts `.torrent` attachments from allowlisted users in
