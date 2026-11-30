@@ -30,6 +30,15 @@
   Telegram attachment handling was verified offline with synthetic updates.
   The published v0.4.2 image predates this change.
 
+## 2026-11-30 — Refreshed Alpine pins for container CI
+
+- [PR #12](https://github.com/Nerfagol/qbitbot/pull/12) and `main` both failed
+  while installing retired Alpine package revisions. Refreshed `libexpat` to
+  `2.11.0-r0` in qBittorrent and FlareSolverr, the qBittorrent Python package
+  family to `3.14.10-r2`, and FlareSolverr's `libxml2` to `2.13.9-r5`.
+  The Alpine v3.24 indexes listed those versions for amd64 and arm64.
+- `make check` passed all 675 tests, and `make compose-check` passed.
+
 ## 2026-11-22 — Published immutable GHCR images for v0.4.2
 
 - [PR #9](https://github.com/Nerfagol/qbitbot/pull/9) merged the security fixes.
