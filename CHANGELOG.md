@@ -7,6 +7,7 @@
 - Allow authorized users to send a `.torrent` attachment to the bot in a private
   Telegram chat and confirm it for download in qBittorrent.
 - Refresh pinned Alpine packages in the qBittorrent and FlareSolverr images.
+- Refresh the OpenSSL pins to Alpine `3.5.9-r2` in all four images.
 
 ## 0.4.2 — 2026-11-22
 

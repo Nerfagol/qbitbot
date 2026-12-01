@@ -5,7 +5,7 @@ COPY --from=upstream /app/ /app/
 COPY --from=upstream /package.json /package.json
 RUN apk upgrade --no-cache \
     && apk add --no-cache chromium chromium-chromedriver xvfb xauth dumb-init procps font-noto ca-certificates \
-        libexpat=2.11.0-r0 zlib=1.4-r0 libcrypto3=3.5.9-r1 libssl3=3.5.9-r1 \
+        libexpat=2.11.0-r0 zlib=1.4-r0 libcrypto3=3.5.9-r2 libssl3=3.5.9-r2 \
         libfontenc=1.1.10-r0 libxml2=2.13.9-r5 gnutls=3.8.14-r0 \
     && addgroup -g 1000 flaresolverr \
     && adduser -D -u 1000 -G flaresolverr -h /app flaresolverr \

@@ -1,6 +1,6 @@
 FROM python:3.12.15-alpine3.24@sha256:b658b05ce9c4eb97ec6fc19424818a1f31993659c2b505a532f470e83807815d AS package
 RUN apk add --upgrade --no-cache zlib=1.4-r0 krb5-libs=1.22.3-r0 \
-    libcrypto3=3.5.9-r1 libssl3=3.5.9-r1
+    libcrypto3=3.5.9-r2 libssl3=3.5.9-r2
 WORKDIR /build
 COPY requirements/build.lock /build/requirements.build.lock
 RUN python -m pip install --no-cache-dir pip==26.2.2 \
@@ -12,7 +12,7 @@ RUN python -m pip wheel --no-index --no-deps --no-build-isolation --wheel-dir /d
 
 FROM python:3.12.15-alpine3.24@sha256:b658b05ce9c4eb97ec6fc19424818a1f31993659c2b505a532f470e83807815d
 RUN apk add --upgrade --no-cache zlib=1.4-r0 krb5-libs=1.22.3-r0 \
-    libcrypto3=3.5.9-r1 libssl3=3.5.9-r1
+    libcrypto3=3.5.9-r2 libssl3=3.5.9-r2
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
