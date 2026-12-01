@@ -2,8 +2,11 @@
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-01
+
 - Allow authorized users to send a `.torrent` attachment to the bot in a private
   Telegram chat and confirm it for download in qBittorrent.
+- Refresh pinned Alpine packages in the qBittorrent and FlareSolverr images.
 
 ## 0.4.2 — 2026-11-22
 
