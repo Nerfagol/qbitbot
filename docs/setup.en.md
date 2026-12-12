@@ -69,7 +69,7 @@ them directly to the Internet. Peer ports are separate TCP/UDP mappings.
 
 ## Add a .torrent file from Telegram
 
-In a source build after v0.4.2, send a `.torrent` file as an attachment in your
+In v0.5.0 or later, send a `.torrent` file as an attachment in your
 private chat with the bot and press **Download**. Your Telegram account must be
 allowlisted. You can do this away from home as long as the bot can reach Telegram
 and qBittorrent. The qBittorrent Web UI can stay on your local network.
@@ -99,9 +99,9 @@ For Linux amd64 and Compose2.24.4+, use the [registry overlays and commands](dep
 after filling the same private settings described above. They support the bundled
 stack, bot-only mode and optional FlareSolverr, preserving project/volume/security
 settings. All images share one `ghcr.io/nerfagol/qbitbot` package; companions use
-component-prefixed tags while remaining separate containers. Select
-`QBITBOT_VERSION=0.4.2` in `.env`, pull the versioned images and
-use `--no-build`. The `0.4.2` images are public and require no registry login.
+component-prefixed tags while remaining separate containers. Set
+`QBITBOT_VERSION=0.5.0` in `.env`, pull the versioned images and
+use `--no-build`. The `0.5.0` images are public and require no registry login.
 The default commands above remain source builds.
 
 ## Upgrading

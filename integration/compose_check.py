@@ -30,6 +30,7 @@ def check(docker="docker", context=None):
     with tempfile.TemporaryDirectory(prefix="qbitbot-config-") as directory:
         root = Path(directory)
         for name in (
+            ".env.example",
             "compose.yaml",
             "deploy/compose.bot-only.yaml",
             "deploy/compose.flaresolverr.yaml",
@@ -148,10 +149,10 @@ def check(docker="docker", context=None):
             ),
         )
 
-        def resolved(files, version):
+        def resolved(files, env_file, version):
             result = subprocess.run(
                 command
-                + ["compose", "--project-directory", str(root)]
+                + ["compose", "--project-directory", str(root), "--env-file", str(env_file)]
                 + [arg for f in files for arg in ("-f", str(root / f))]
                 + ["config", "--format", "json"],
                 env=env if version is None else env | {"QBITBOT_VERSION": version},
@@ -162,14 +163,16 @@ def check(docker="docker", context=None):
                 raise RuntimeError("Registry Compose resolution failed; output withheld")
             return json.loads(result.stdout)
 
+        cases = [(root / ".env", version) for version in (None, "0.4.0", "0.4.1", "0.4.2", "0.5.0")]
+        cases.append((root / ".env.example", None))
         for source_files, overlays in variants:
-            for version in (None, "0.4.0", "0.4.1", "0.4.2"):
-                source = resolved(source_files, version)
-                registry = resolved(source_files + overlays, version)
+            for env_file, version in cases:
+                source = resolved(source_files, env_file, version)
+                registry = resolved(source_files + overlays, env_file, version)
                 assert source["services"].keys() == registry["services"].keys()
                 for name, service in registry["services"].items():
                     prefix = "" if name == "bot" else name + "-"
-                    expected = version or "0.4.2"
+                    expected = version or "0.5.0"
                     assert service.pop("image") == f"ghcr.io/nerfagol/qbitbot:{prefix}{expected}"
                     assert "build" not in service
                     source["services"][name].pop("build")
