@@ -15,7 +15,7 @@ to services you already operate.
 
 - Search Jackett, choose quality/size filters, compare release details and confirm a download.
 - Send a `.torrent` file in a private chat with the bot and press **Download** to
-  add it from anywhere. Available in source builds after v0.4.2.
+  add it from anywhere. Available in v0.5.0 and later.
 - Use compact numbered buttons, progress cards, pause/resume and confirmed deletion.
 - Receive completion notifications and keep an hourly service-health card.
 - Detect English/Russian from Telegram or save a preference with `/language`.

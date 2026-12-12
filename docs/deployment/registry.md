@@ -6,15 +6,16 @@ use **one package**, `ghcr.io/nerfagol/qbitbot`, with separate image tags/contai
 
 | Service | Image |
 | --- | --- |
-| Bot | `ghcr.io/nerfagol/qbitbot:0.4.2` |
-| qBittorrent | `ghcr.io/nerfagol/qbitbot:qbittorrent-0.4.2` |
-| Jackett | `ghcr.io/nerfagol/qbitbot:jackett-0.4.2` |
-| Optional FlareSolverr | `ghcr.io/nerfagol/qbitbot:flaresolverr-0.4.2` |
+| Bot | `ghcr.io/nerfagol/qbitbot:0.5.0` |
+| qBittorrent | `ghcr.io/nerfagol/qbitbot:qbittorrent-0.5.0` |
+| Jackett | `ghcr.io/nerfagol/qbitbot:jackett-0.5.0` |
+| Optional FlareSolverr | `ghcr.io/nerfagol/qbitbot:flaresolverr-0.5.0` |
 
-Version `0.4.2` is public. Anonymous manifests, pulls, and QNAP compatibility were
-verified. No registry login or personal token is needed. For future packages,
-check actual visibility after publication. If a package is private, the owner
-can make it public in GitHub package settings. A successful upload or repository
+The public `v0.5.0` release provides an image digest manifest and checksum.
+These images can be pulled without a registry login. [Release and image manifest](https://github.com/Nerfagol/qbitbot/releases/tag/v0.5.0)
+
+For future packages, check actual visibility after publication. If a package is
+private, the owner can make it public in GitHub package settings. A successful upload or repository
 link alone does not prove anonymous availability. See [GitHub's visibility instructions](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
 
 ## Use release images
@@ -24,8 +25,10 @@ root, after following the English/Russian setup guide for private `.env`,
 `bot.env`, download ownership and indexer configuration. Default Compose still
 builds from source. The overlays remove builds and preserve service settings,
 project and volume names; keep any existing explicit project name on every command.
-Set `QBITBOT_VERSION=0.4.2` in Compose's `.env` to choose a release. There is no
-mutable `latest` tag. Version images must never be overwritten; full-source-SHA
+The current overlays and `.env.example` select `0.5.0`. In an existing checkout
+or a checkout of the `v0.5.0` tag, set `QBITBOT_VERSION=0.5.0` in Compose's `.env`
+to select the new images. Choose the desired version explicitly for rollback.
+There is no mutable `latest` tag. Version images must never be overwritten; full-source-SHA
 tags and OCI source/revision/version labels identify their build inputs. Bot
 source tags use `sha-<revision>`; companion source tags use
 `<component>-sha-<revision>`, preventing component collisions in the same package.
