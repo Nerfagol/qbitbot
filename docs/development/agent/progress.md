@@ -1,5 +1,16 @@
 # Project Progress
 
+## 2026-12-12 — Refreshed Alpine pins for source image builds
+
+- The [scheduled security run on main](https://github.com/Nerfagol/qbitbot/actions/runs/47905947568)
+  and the [v0.5.0 default alignment PR](https://github.com/Nerfagol/qbitbot/pull/17)
+  failed while installing Alpine OpenSSL `3.5.9-r2`. The Alpine v3.24 indexes for
+  x86_64 and aarch64 also showed that qBittorrent's Python `3.14.10-r2` package
+  family had been replaced.
+- Pinned both OpenSSL libraries to `3.5.10-r0` in all four recipes and kept all
+  four qBittorrent Python packages aligned at `3.14.11-r0`. These pins apply to
+  source builds. Published v0.5.0 image digests remain immutable.
+
 ## 2026-11-30 — Deployed Telegram torrent attachments to the NAS
 
 - Owner authorized the rollout after tests passed. Revision `14835dd` passed

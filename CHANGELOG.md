@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Refresh the Alpine OpenSSL pins in all four source-built images and the Python
+  package pins in the qBittorrent image after Alpine retired the previous revisions.
+
 ## 0.5.0 — 2026-12-01
 
 - Allow authorized users to send a `.torrent` attachment to the bot in a private
