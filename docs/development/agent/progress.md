@@ -10,6 +10,12 @@
 - Pinned both OpenSSL libraries to `3.5.10-r0` in all four recipes and kept all
   four qBittorrent Python packages aligned at `3.14.11-r0`. These pins apply to
   source builds. Published v0.5.0 image digests remain immutable.
+- The [first full image scan after the build repair](https://github.com/Nerfagol/qbitbot/actions/runs/49028647143)
+  found fixed-version BusyBox issues in the bot, qBittorrent, and Jackett
+  images, and SQLite issues in the bot. Pinned BusyBox, `busybox-binsh`, and
+  `ssl_client` at `1.37.0-r32` in those three recipes and `sqlite-libs` at
+  `3.54.1-r0` in both bot stages. FlareSolverr already installed the fixes
+  through its image-build upgrade step.
 
 ## 2026-11-30 — Deployed Telegram torrent attachments to the NAS
 

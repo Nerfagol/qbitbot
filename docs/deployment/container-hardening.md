@@ -13,7 +13,9 @@ Small derived Dockerfiles apply exact Alpine package fixes at **build time**;
 the bot also patches `krb5-libs` to 1.22.3-r0 in both build and runtime stages.
 All four recipes pin the Alpine OpenSSL libraries to `3.5.10-r0`, including both
 bot stages. The qBittorrent recipe pins the Alpine Python and bytecode packages
-together at `3.14.11-r0`.
+together at `3.14.11-r0`. The bot, qBittorrent, and Jackett recipes pin BusyBox,
+`busybox-binsh`, and `ssl_client` to `1.37.0-r32`. Both bot stages also pin
+`sqlite-libs` to `3.54.1-r0`.
 Jackett bundles .NET/ASP.NET 9.0.23 and WebUtilities 2.3.14. See
 `deploy/docker/*.Dockerfile` for the complete package pins. `docker compose build`
 builds these service images as well as the bot. A missing pinned package fails the

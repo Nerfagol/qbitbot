@@ -4,6 +4,7 @@
 
 - Refresh the Alpine OpenSSL pins in all four source-built images and the Python
   package pins in the qBittorrent image after Alpine retired the previous revisions.
+- Update BusyBox in the bot, qBittorrent, and Jackett images, and SQLite in the bot image.
 
 ## 0.5.0 — 2026-12-01
 
