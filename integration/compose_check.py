@@ -163,7 +163,8 @@ def check(docker="docker", context=None):
                 raise RuntimeError("Registry Compose resolution failed; output withheld")
             return json.loads(result.stdout)
 
-        cases = [(root / ".env", version) for version in (None, "0.4.0", "0.4.1", "0.4.2", "0.5.0")]
+        versions = (None, "0.4.0", "0.4.1", "0.4.2", "0.5.0", "0.5.1")
+        cases = [(root / ".env", version) for version in versions]
         cases.append((root / ".env.example", None))
         for source_files, overlays in variants:
             for env_file, version in cases:
@@ -172,7 +173,7 @@ def check(docker="docker", context=None):
                 assert source["services"].keys() == registry["services"].keys()
                 for name, service in registry["services"].items():
                     prefix = "" if name == "bot" else name + "-"
-                    expected = version or "0.5.0"
+                    expected = version or "0.5.1"
                     assert service.pop("image") == f"ghcr.io/nerfagol/qbitbot:{prefix}{expected}"
                     assert "build" not in service
                     source["services"][name].pop("build")

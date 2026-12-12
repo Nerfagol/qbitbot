@@ -6,13 +6,13 @@ use **one package**, `ghcr.io/nerfagol/qbitbot`, with separate image tags/contai
 
 | Service | Image |
 | --- | --- |
-| Bot | `ghcr.io/nerfagol/qbitbot:0.5.0` |
-| qBittorrent | `ghcr.io/nerfagol/qbitbot:qbittorrent-0.5.0` |
-| Jackett | `ghcr.io/nerfagol/qbitbot:jackett-0.5.0` |
-| Optional FlareSolverr | `ghcr.io/nerfagol/qbitbot:flaresolverr-0.5.0` |
+| Bot | `ghcr.io/nerfagol/qbitbot:0.5.1` |
+| qBittorrent | `ghcr.io/nerfagol/qbitbot:qbittorrent-0.5.1` |
+| Jackett | `ghcr.io/nerfagol/qbitbot:jackett-0.5.1` |
+| Optional FlareSolverr | `ghcr.io/nerfagol/qbitbot:flaresolverr-0.5.1` |
 
-The public `v0.5.0` release provides an image digest manifest and checksum.
-These images can be pulled without a registry login. [Release and image manifest](https://github.com/Nerfagol/qbitbot/releases/tag/v0.5.0)
+The public `v0.5.1` release provides an image digest manifest and checksum.
+These images can be pulled without a registry login. [Release and image manifest](https://github.com/Nerfagol/qbitbot/releases/tag/v0.5.1)
 
 For future packages, check actual visibility after publication. If a package is
 private, the owner can make it public in GitHub package settings. A successful upload or repository
@@ -25,8 +25,8 @@ root, after following the English/Russian setup guide for private `.env`,
 `bot.env`, download ownership and indexer configuration. Default Compose still
 builds from source. The overlays remove builds and preserve service settings,
 project and volume names; keep any existing explicit project name on every command.
-The current overlays and `.env.example` select `0.5.0`. In an existing checkout
-or a checkout of the `v0.5.0` tag, set `QBITBOT_VERSION=0.5.0` in Compose's `.env`
+The current overlays and `.env.example` select `0.5.1`. In an existing checkout
+or a checkout of the `v0.5.1` tag, set `QBITBOT_VERSION=0.5.1` in Compose's `.env`
 to select the new images. Choose the desired version explicitly for rollback.
 There is no mutable `latest` tag. Version images must never be overwritten; full-source-SHA
 tags and OCI source/revision/version labels identify their build inputs. Bot

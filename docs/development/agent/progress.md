@@ -1,5 +1,23 @@
 # Project Progress
 
+## 2026-12-12 — Published immutable GHCR images for v0.5.1
+
+- Exact source `f58ed12` passed all four main workflows after
+  [PR #19](https://github.com/Nerfagol/qbitbot/pull/19). The
+  [publisher](https://github.com/Nerfagol/qbitbot/actions/runs/49030919047)
+  passed artifact smoke tests and vulnerability and secret scans.
+- Verified all eight public version and source tags, manifest and config digests,
+  and 47 image layers. All four anonymous QNAP pulls matched the release
+  manifest and passed disposable package checks. The
+  [stable release](https://github.com/Nerfagol/qbitbot/releases/tag/v0.5.1)
+  includes the image manifest and checksum.
+- Deployed the verified digests to the four existing NAS services after
+  checking offline snapshots of all three bot databases and both service
+  configuration archives. Verified authenticated setup, health, mount
+  identity, SQLite integrity, Telegram menus, and existing torrent identities.
+- Current registry overlays and setup guides select `0.5.1`. Set
+  `QBITBOT_VERSION=0.5.1` when using the tagged checkout's overlays.
+
 ## 2026-12-12 — Refreshed Alpine pins for source image builds
 
 - The [scheduled security run on main](https://github.com/Nerfagol/qbitbot/actions/runs/47905947568)

@@ -100,8 +100,8 @@ after filling the same private settings described above. They support the bundle
 stack, bot-only mode and optional FlareSolverr, preserving project/volume/security
 settings. All images share one `ghcr.io/nerfagol/qbitbot` package; companions use
 component-prefixed tags while remaining separate containers. Set
-`QBITBOT_VERSION=0.5.0` in `.env`, pull the versioned images and
-use `--no-build`. The `0.5.0` images are public and require no registry login.
+`QBITBOT_VERSION=0.5.1` in `.env`, pull the versioned images and
+use `--no-build`. The `0.5.1` images are public and require no registry login.
 The default commands above remain source builds.
 
 ## Upgrading
