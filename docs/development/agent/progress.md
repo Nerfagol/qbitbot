@@ -1,5 +1,22 @@
 # Project Progress
 
+## 2026-12-12 — Refreshed Alpine pins for source image builds
+
+- The [scheduled security run on main](https://github.com/Nerfagol/qbitbot/actions/runs/47905947568)
+  and the [v0.5.0 default alignment PR](https://github.com/Nerfagol/qbitbot/pull/17)
+  failed while installing Alpine OpenSSL `3.5.9-r2`. The Alpine v3.24 indexes for
+  x86_64 and aarch64 also showed that qBittorrent's Python `3.14.10-r2` package
+  family had been replaced.
+- Pinned both OpenSSL libraries to `3.5.10-r0` in all four recipes and kept all
+  four qBittorrent Python packages aligned at `3.14.11-r0`. These pins apply to
+  source builds. Published v0.5.0 image digests remain immutable.
+- The [first full image scan after the build repair](https://github.com/Nerfagol/qbitbot/actions/runs/49028647143)
+  found fixed-version BusyBox issues in the bot, qBittorrent, and Jackett
+  images, and SQLite issues in the bot. Pinned BusyBox, `busybox-binsh`, and
+  `ssl_client` at `1.37.0-r32` in those three recipes and `sqlite-libs` at
+  `3.54.1-r0` in both bot stages. FlareSolverr already installed the fixes
+  through its image-build upgrade step.
+
 ## 2026-11-30 — Deployed Telegram torrent attachments to the NAS
 
 - Owner authorized the rollout after tests passed. Revision `14835dd` passed

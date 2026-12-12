@@ -101,8 +101,9 @@ See docs/deployment/flaresolverr.md. No private deployment data belongs here.
 
 ## Alpine package pins
 
-Check Alpine's current v3.24 indexes for x86_64 and aarch64 when a pinned
-package disappears. qBittorrent pins `python3`, `pyc`, `python3-pyc`, and
+When a pinned package disappears, check all exact image pins against Alpine's
+current v3.24 main and community indexes for x86_64 and aarch64. Fixing the
+first package error can expose another unavailable revision. qBittorrent pins `python3`, `pyc`, `python3-pyc`, and
 `python3-pycache-pyc0` to the same revision. Keep the `libexpat` pin aligned
 across qBittorrent and FlareSolverr. A base image digest freezes the image,
 while `apk add --no-cache` resolves packages against the current index.
