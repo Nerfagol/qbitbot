@@ -1,5 +1,17 @@
 # Project Progress
 
+## 2026-12-13 — Applied the repository layout audit
+
+- Moved seven completed implementation plans to the indexed archive, preserving
+  their contents byte for byte.
+- Added English and Russian storage maps for the three bot databases, bundled
+  service configuration volumes, and host downloads. Verified both maps against
+  resolved Compose configurations and the runtime and backup path conventions.
+- Removed the duplicate client patterns from `.dockerignore`. The removed rules
+  repeated the same patterns across CLI-only rules. `make check` passed all 686
+  tests. The Docker directory-context canary remains unverified locally because
+  no Docker daemon was available.
+
 ## 2026-12-13 — Applied the repository-polish audit
 
 - Based on `11ab997`. The registry guide waits for replacement services before

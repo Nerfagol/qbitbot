@@ -3,6 +3,23 @@
 Backups contain private chat IDs and service credentials. Keep them outside Git,
 restrict access, and keep another encrypted copy off the application host.
 
+## Where data lives
+
+- The `bot-state` volume is mounted at `/state` in both Compose modes.
+  `watches.sqlite3` stores watch subscriptions and pending notices.
+  `watches.health.sqlite3` stores health cards.
+  `watches.preferences.sqlite3` stores language preferences.
+- The bundled stack mounts `qbit-config` and `jackett-config` at `/config` in
+  qBittorrent and Jackett, respectively. qBittorrent's volume includes torrent
+  resume state. The bundled qBittorrent mounts the host's `DOWNLOADS_DIR`
+  (default `./downloads`) at `/downloads`.
+- In bot-only mode, use your existing qBittorrent and Jackett storage locations
+  to back up service settings and downloads.
+
+If you set a custom `WATCH_DB_PATH`, the health and preference databases live
+beside it. For example, `custom.sqlite3` has siblings `custom.health.sqlite3`
+and `custom.preferences.sqlite3`.
+
 ## Bot state
 
 The image includes `qbitbot.cli.backup_state`. It uses SQLite online backup, including

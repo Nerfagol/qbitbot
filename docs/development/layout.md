@@ -22,9 +22,8 @@ docs/
   README.md                 User/developer documentation index
   deployment/               Current operations and image inputs
   development/agent/        Agent memory and progress notes
-  development/plans/        Active implementation plans
   licenses/                 Third-party notices
-  archive/                  Dated audits, acceptance and historical designs
+  archive/                  Completed plans, dated audits and acceptance
 compose.yaml                Default bundled entry point
 pyproject.toml              Project metadata and shared tool settings
 ```
@@ -47,6 +46,7 @@ pyproject.toml              Project metadata and shared tool settings
   templates in config/ and detailed license notices in docs/licenses/. Keep durable
   agent notes in `docs/development/agent/memory.md` and handoffs in
   `docs/development/agent/progress.md`; configure pytest alongside Ruff in `pyproject.toml`.
+- Index completed implementation plans in the [archive](../archive/README.md).
 
 ## Running from source
 

@@ -15,6 +15,8 @@ Manual and Jackett additions share qBittorrent hash checks and watch enrollment.
 Verify additions by metainfo hash, not title/list position. Only completed data in a
 seeding/upload state counts as finished. Notice delivery is at least once across crashes.
 Test tokens and fixture IDs are deliberately synthetic. Preserve required attribution.
+File completed implementation plans under `docs/archive/plans/` and link them
+from the archive index. Preserve their original commands and results.
 
 ## Environment
 
