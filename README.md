@@ -65,8 +65,9 @@ Follow the guide to set a qBittorrent password, configure Jackett indexers and f
 Then check the configuration and start the bot:
 
 ```sh
-docker compose run --rm --no-deps bot python -m qbitbot.cli.setup_check && \
-docker compose up -d bot
+docker compose run --rm --no-deps bot \
+  python -m qbitbot.cli.setup_check &&
+  docker compose up -d bot
 ```
 
 Open `/start` in Telegram. For existing qBittorrent/Jackett installations, follow
@@ -117,6 +118,8 @@ rebuild and container recreation before its fixes reach a running installation.
 
 ## Security and verification
 
+Report vulnerabilities privately through the [security policy](SECURITY.md).
+
 Current `main` includes updated dependency pins, patched service images, a non-root
 bot with a read-only application filesystem and resource limits, and validated
 HTTP destinations with bounded metadata responses. Optional FlareSolverr also runs
@@ -130,7 +133,7 @@ run two bot instances with the same Telegram token.
 
 Automated verification includes offline tests, disposable API/recovery checks,
 CodeQL Python analysis, secret scanning, PR dependency review and weekly
-dependency/image security scans. See [current image inputs and dated scan evidence](docs/deployment/images.md)
+dependency/image security scans. See [container inputs and dated scan evidence](docs/deployment/images.md)
 and [GitHub Actions](https://github.com/Nerfagol/qbitbot/actions) for a particular
 commit. Scans need repeating as advisories and packages change; the
 [security review](docs/archive/security/security-hardening-2026-10-24.md) documents

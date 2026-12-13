@@ -70,7 +70,7 @@ def distribution(tmp_path_factory):
         ".env",
         "bot.env",
         "private.sqlite3",
-        "docs/development/agent/private.txt",
+        ".ai/qbitbot-project-notes/agent/private.txt",
         "src/qbitbot/private.env",
         "src/qbitbot/clients/private.env",
         "src/qbitbot/locales/private.env",

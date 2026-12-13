@@ -36,8 +36,8 @@ mkdir -p downloads
 Сначала запустите сервисы; данные бота пока могут оставаться пустыми:
 
 ```sh
-docker compose build qbittorrent jackett
-docker compose up -d qbittorrent jackett
+docker compose build qbittorrent jackett &&
+  docker compose up -d qbittorrent jackett
 ```
 
 1. Откройте `http://localhost:8080`. Временный пароль qBittorrent для `admin`
@@ -52,9 +52,10 @@ docker compose up -d qbittorrent jackett
    кавычку экранируйте как `\'`. Файлы `.env` и `bot.env` нельзя публиковать.
 
 ```sh
-docker compose build bot
-docker compose run --rm --no-deps bot python -m qbitbot.cli.setup_check
-docker compose up -d
+docker compose build bot &&
+  docker compose run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose up -d bot
 ```
 
 Проверка авторизуется в API и проверяет доступ к папке состояния, не запуская
@@ -87,16 +88,20 @@ Telegram и qBittorrent. Веб-интерфейс qBittorrent может ост
 внутри контейнера означает сам контейнер. `QBIT_SAVEPATH` — путь внутри qBittorrent.
 
 ```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml build
-docker compose --project-directory . -f deploy/compose.bot-only.yaml run --rm bot python -m qbitbot.cli.setup_check
-docker compose --project-directory . -f deploy/compose.bot-only.yaml up -d
+docker compose --project-directory . \
+  -f deploy/compose.bot-only.yaml build &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml up -d bot
 ```
 
 Запускается только бот. Не запускайте два экземпляра с одинаковым Telegram-токеном.
 
 ## Готовые образы GHCR
 
-Для Linux amd64 и Compose2.24.4+ используйте [registry-оверлеи и команды](deployment/registry.md)
+Для Linux amd64 и Compose 2.24.4+ используйте [registry-оверлеи и команды](deployment/registry.md)
 с теми же личными настройками, что описаны выше. Доступны общий стек, bot-only и
 необязательный FlareSolverr; имена проекта/томов и настройки безопасности сохраняются.
 Все образы находятся в одном пакете `ghcr.io/nerfagol/qbitbot`, с тегами компонентов
@@ -104,9 +109,6 @@ docker compose --project-directory . -f deploy/compose.bot-only.yaml up -d
 Задайте `QBITBOT_VERSION=0.5.1` в `.env`, загрузите образы командой `pull` и
 используйте `--no-build`. Публичные образы `0.5.1` доступны без авторизации в реестре.
 Команды выше по-прежнему собирают исходники.
-Перед обновлением остановите бота, создайте проверенную резервную копию, сохраните
-проект, тома и старые образы. После `pull` выполните setup_check и запустите сервисы.
-Не используйте `down -v`; восстановление БД из снимка — отдельная операция.
 
 ## Обновление
 
@@ -122,33 +124,29 @@ docker compose --project-directory . -f deploy/compose.bot-only.yaml up -d
 Для общего стека:
 
 ```sh
-docker compose stop bot
-docker compose build --pull bot qbittorrent jackett
-docker compose up -d qbittorrent jackett
-docker compose run --rm --no-deps bot python -m qbitbot.cli.setup_check
-```
-
-Если сборка или диагностика завершилась с ошибкой, исправьте её до запуска бота.
-После успешной проверки:
-
-```sh
-docker compose up -d bot
+docker compose stop bot &&
+  docker compose build --pull bot qbittorrent jackett &&
+  docker compose up -d qbittorrent jackett &&
+  docker compose run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose up -d bot
 ```
 
 В режиме только бота оставьте существующие сервисы работающими и выполните:
 
 ```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml stop bot
-docker compose --project-directory . -f deploy/compose.bot-only.yaml build --pull bot
-docker compose --project-directory . -f deploy/compose.bot-only.yaml run --rm --no-deps bot python -m qbitbot.cli.setup_check
+docker compose --project-directory . \
+  -f deploy/compose.bot-only.yaml stop bot &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml build --pull &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml up -d bot
 ```
 
-После успешной проверки:
-
-```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml up -d bot
-```
-
+Если любой шаг завершился с ошибкой, исправьте её перед запуском бота.
 Проверьте Поиск, Загрузки и Состояние в Telegram. Для отката используйте
 [процедуру с сохранением состояния](backup.ru.md); восстановление снимка базы —
 отдельная операция. Если включён FlareSolverr, пересоберите и пересоздайте его с

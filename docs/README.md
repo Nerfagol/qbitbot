@@ -12,6 +12,7 @@ Commands in current guides run from the repository root.
 - [Optional FlareSolverr](deployment/flaresolverr.md)
 - [Image inputs](deployment/images.md)
 - [GHCR images and registry overlays](deployment/registry.md)
+- [Report a vulnerability privately](../SECURITY.md)
 
 ## Develop and release
 
@@ -26,6 +27,6 @@ Commands in current guides run from the repository root.
 
 ## Historical evidence
 
-[Archive](archive/README.md) contains dated acceptance, security audits, design
-notes and implementation plans. Historical commands describe their original
+[Archive](archive/README.md) contains dated acceptance, security audits and
+historical repository reports. Historical commands describe their original
 revision; use current setup guides when operating the current source.

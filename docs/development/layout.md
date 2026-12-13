@@ -21,10 +21,8 @@ requirements/               Reviewed runtime/development locks
 docs/
   README.md                 User/developer documentation index
   deployment/               Current operations and image inputs
-  development/agent/        Agent memory and progress notes
-  development/plans/        Active implementation plans
   licenses/                 Third-party notices
-  archive/                  Dated audits, acceptance and historical designs
+  archive/                  Dated audits, acceptance and historical reports
 compose.yaml                Default bundled entry point
 pyproject.toml              Project metadata and shared tool settings
 ```
@@ -44,9 +42,10 @@ pyproject.toml              Project metadata and shared tool settings
   pyproject.toml and the default compose.yaml. Tool discovery dotfiles and
   .env.example stay at root. All Dockerfiles use repository-root build context.
 - Keep dependency locks in requirements/, optional Compose files in deploy/,
-  templates in config/ and detailed license notices in docs/licenses/. Keep durable
-  agent notes in `docs/development/agent/memory.md` and handoffs in
-  `docs/development/agent/progress.md`; configure pytest alongside Ruff in `pyproject.toml`.
+  templates in config/ and detailed license notices in docs/licenses/. Configure
+  pytest alongside Ruff in `pyproject.toml`.
+- Keep working notes and plans in the Git-ignored `.ai/` directory. Index public
+  reports in the [archive](../archive/README.md).
 
 ## Running from source
 
@@ -74,8 +73,8 @@ wheel installation. Python module commands remain unchanged.
 legacy `src/qbitbot/app.py`, whose CRLF and formatting are preserved. Docker checks build
 with the allowlisted package sources and catalogs. Stage newly added files before
 `make integration-public`: its clean checkout export deliberately includes tracked
-source only. Historical plans and source inventories keep their original paths;
-the recovery harness still tests the original public code from Git history.
+source only. Historical reports retain the paths from their original revisions.
+The recovery harness still tests the original public code from Git history.
 
 ## Layout upgrades
 

@@ -39,7 +39,9 @@ def test_unsafe_tree_is_rejected_before_any_ownership_change(tmp_path, monkeypat
     state.mkdir()
     outside = tmp_path / "outside"
     outside.write_text("untouched")
-    (state / "ordinary").write_text("unchanged")
+    ordinary = state / "ordinary"
+    ordinary.write_text("unchanged")
+    ordinary.chmod(0o644)
     target = state / "unsafe"
     if unsafe == "symlink":
         target.symlink_to(outside)
@@ -50,7 +52,7 @@ def test_unsafe_tree_is_rejected_before_any_ownership_change(tmp_path, monkeypat
     with pytest.raises(ValueError, match="Unsafe"):
         migrate(state, monkeypatch)
     assert outside.read_text() == "untouched"
-    assert (state / "ordinary").stat().st_mode & 0o777 == 0o644
+    assert ordinary.stat().st_mode & 0o777 == 0o644
 
 
 def test_root_directory_and_unprivileged_migration_are_rejected(tmp_path, monkeypatch):

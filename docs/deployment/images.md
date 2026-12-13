@@ -1,13 +1,41 @@
 # Container inputs
 
-Resolved on 2026-10-24 for Linux amd64, with Jackett refreshed on 2026-11-17.
-These are immutable upstream manifest digests.
+## v0.5.1 source-build snapshot
 
-| Component | Input |
+These Linux amd64 inputs correspond to the [v0.5.1 release source at
+`f58ed12`](https://github.com/Nerfagol/qbitbot/tree/f58ed12ce7acf28cc5a1cc1eba193cb4544af8e3/deploy/docker).
+The linked recipes show the full upstream digests in their `FROM` lines.
+
+| Component | Upstream version and recipe |
 | --- | --- |
-| Python | `python:3.12.15-alpine3.24@sha256:b658b05ce9c4eb97ec6fc19424818a1f31993659c2b505a532f470e83807815d` |
-| qBittorrent | `lscr.io/linuxserver/qbittorrent@sha256:e887804fa9de4c60f5f0fb1f3a7e4febe40a8f69fe736f70c4e8589b1f868dab` (5.3.0) |
-| Jackett | `lscr.io/linuxserver/jackett@sha256:6ff71f9c754a64190874851b726461b16e18b7680f237fd6eb9225a0622ec193` (0.24.3078, bundled .NET 9.0.23 and WebUtilities 2.3.14) |
+| Bot | [Python 3.12.15 on Alpine 3.24](../../deploy/docker/bot.Dockerfile) |
+| qBittorrent | [LinuxServer 5.3.0](../../deploy/docker/qbittorrent.Dockerfile) |
+| Jackett | [LinuxServer 0.24.3078](../../deploy/docker/jackett.Dockerfile), with .NET 9.0.23 and WebUtilities 2.3.14 |
+| FlareSolverr | [FlareSolverr 3.5.2 and Python 3.11.17 on Alpine 3.24](../../deploy/docker/flaresolverr.Dockerfile) |
+
+Explicit Alpine package pins in those recipes:
+
+- All four use `libcrypto3` and `libssl3` at `3.5.10-r0`.
+- The bot, qBittorrent, and Jackett use `busybox`, `busybox-binsh`, and
+  `ssl_client` at `1.37.0-r32`. The bot also uses `krb5-libs` at `1.22.3-r0`
+  and `sqlite-libs` at `3.54.1-r0` in both build stages.
+- qBittorrent and Jackett use `brotli-libs` at `1.2.1-r0`, `musl` and
+  `musl-utils` at `1.2.6-r3`, and `curl` and `libcurl` at `8.23.0-r0`.
+- qBittorrent uses `python3`, `pyc`, `python3-pyc`, and
+  `python3-pycache-pyc0` at `3.14.11-r0`.
+- The bot, qBittorrent, and FlareSolverr use `zlib` at `1.4-r0`.
+  qBittorrent and FlareSolverr use `libexpat` at `2.11.0-r0`.
+- FlareSolverr uses `libfontenc` at `1.1.10-r0`, `libxml2` at
+  `2.13.9-r5`, and `gnutls` at `3.8.14-r0`. Its recipe upgrades
+  Alpine packages at build time and installs Chromium and its matching driver.
+
+On 2026-12-12, the [v0.5.1 publisher run](https://github.com/Nerfagol/qbitbot/actions/runs/49030919047)
+passed vulnerability and secret scan gates on the four release images. The
+[release manifest](https://github.com/Nerfagol/qbitbot/releases/tag/v0.5.1)
+records their image digests. Source rebuilds resolve packages against Alpine's
+then-current indexes. Rebuild and rescan to verify new images.
+
+## Service image behavior
 
 Both service images contain `/usr/bin/curl`, verified in network-disabled temporary
 containers. Readiness checks use that client without credentials. Jackett in-container
@@ -27,20 +55,15 @@ this uses synthetic loopback HTTP in a network-disabled namespace.
 Re-resolve and test deliberately before changing these pins. Upstream image/platform
 availability does not establish qbitbot support on that platform.
 
-Compose builds the service inputs through `deploy/docker/qbittorrent.Dockerfile` and
-`deploy/docker/jackett.Dockerfile`. These derived images pin Brotli libraries 1.2.1-r0 and
-musl/musl-utils 1.2.6-r3 at build time. qBittorrent retains version 5.3.0;
-Jackett's security refresh is described below.
 The bot uses UID/GID 1000:1000. See [runtime restrictions and offline migration](container-hardening.md)
 and the [dated security review](../archive/security/security-2026-10-24.md) for verification and scope.
+See the [FlareSolverr guide](flaresolverr.md) for its build, setup, and security limits.
 
-Optional FlareSolverr3.5.2 upstream source digest:
-`sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767`.
-Its separate Python3.11.17/Alpine3.24 base digest:
-`sha256:5fb4bc53dd0180955e31e5245b648bbb24a4ac4ab03a1de81513642325220bcd`.
-See [build, setup and security limits](flaresolverr.md).
+## Historical scan and maintenance records
 
-## curl security maintenance — 2026-10-26
+Package versions and scan results below describe the builds reviewed on those dates.
+
+### curl security maintenance — 2026-10-26
 
 Both LinuxServer-derived service recipes additionally pin curl/libcurl8.23.0-r0.
 The scheduled scan on unchanged source e66c5b8 began reporting48 curl/libcurl
@@ -55,7 +78,7 @@ these recipes does not mutate already running containers.
 References: [failed scheduled run](https://github.com/Nerfagol/qbitbot/actions/runs/40329899239),
 [curl advisory](https://curl.se/docs/CVE-2026-92392.html).
 
-## Expat, Python and .NET security maintenance — 2026-11-07
+### Expat, Python and .NET security maintenance — 2026-11-07
 
 The [security run on 0515b13](https://github.com/Nerfagol/qbitbot/actions/runs/42314915135)
 passed bot/FlareSolverr scans and browser smoke checks, but reported 16 qBittorrent
