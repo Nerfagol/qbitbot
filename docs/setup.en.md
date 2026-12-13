@@ -36,8 +36,8 @@ already occupied. Relative paths resolve from this project directory.
 Start the two services first; bot credentials may still be blank:
 
 ```sh
-docker compose build qbittorrent jackett
-docker compose up -d qbittorrent jackett
+docker compose build qbittorrent jackett &&
+  docker compose up -d qbittorrent jackett
 ```
 
 1. Open qBittorrent at `http://localhost:8080`. Its first-run `admin` password is
@@ -52,9 +52,10 @@ docker compose up -d qbittorrent jackett
    as `\'`. No credentials are shipped as defaults. Never commit `.env` or `bot.env`.
 
 ```sh
-docker compose build bot
-docker compose run --rm --no-deps bot python -m qbitbot.cli.setup_check
-docker compose up -d
+docker compose build bot &&
+  docker compose run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose up -d bot
 ```
 
 The check authenticates to the APIs and probes state-directory access without
@@ -86,16 +87,20 @@ reachable `QBIT_URL` and `JACKETT_TORZNAB_URL` values. `localhost` inside the bo
 means that container, not your host. `QBIT_SAVEPATH` is a path inside qBittorrent.
 
 ```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml build
-docker compose --project-directory . -f deploy/compose.bot-only.yaml run --rm bot python -m qbitbot.cli.setup_check
-docker compose --project-directory . -f deploy/compose.bot-only.yaml up -d
+docker compose --project-directory . \
+  -f deploy/compose.bot-only.yaml build &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml up -d bot
 ```
 
 This starts only the bot. Do not run both entry points with the same Telegram token.
 
 ## Prebuilt GHCR images
 
-For Linux amd64 and Compose2.24.4+, use the [registry overlays and commands](deployment/registry.md)
+For Linux amd64 and Compose 2.24.4+, use the [registry overlays and commands](deployment/registry.md)
 after filling the same private settings described above. They support the bundled
 stack, bot-only mode and optional FlareSolverr, preserving project/volume/security
 settings. All images share one `ghcr.io/nerfagol/qbitbot` package; companions use
@@ -117,33 +122,29 @@ before starting the new bot image.
 For the bundled stack:
 
 ```sh
-docker compose stop bot
-docker compose build --pull bot qbittorrent jackett
-docker compose up -d qbittorrent jackett
-docker compose run --rm --no-deps bot python -m qbitbot.cli.setup_check
-```
-
-If the build or setup check fails, resolve it before starting the bot. After a
-successful check:
-
-```sh
-docker compose up -d bot
+docker compose stop bot &&
+  docker compose build --pull bot qbittorrent jackett &&
+  docker compose up -d qbittorrent jackett &&
+  docker compose run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose up -d bot
 ```
 
 For bot-only mode, leave the existing services running and use:
 
 ```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml stop bot
-docker compose --project-directory . -f deploy/compose.bot-only.yaml build --pull bot
-docker compose --project-directory . -f deploy/compose.bot-only.yaml run --rm --no-deps bot python -m qbitbot.cli.setup_check
+docker compose --project-directory . \
+  -f deploy/compose.bot-only.yaml stop bot &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml build --pull &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml up -d bot
 ```
 
-After a successful check:
-
-```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml up -d bot
-```
-
+If any step fails, resolve it before starting the bot.
 Verify Search, Downloads and Health in Telegram. For rollback, follow the
 [retained-state recovery procedure](backup.en.md); restoring a database snapshot
 is a separate operation. If you use FlareSolverr, rebuild/recreate it with the

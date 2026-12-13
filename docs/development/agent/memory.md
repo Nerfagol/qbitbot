@@ -35,6 +35,17 @@ destinations. Each DB is individually consistent; stop the bot for a quiet point
 across all three. Ordinary code rollback retains current state. Snapshot restore
 is separate and may replay notices. See bilingual backup guides for name mapping.
 
+For bundled GHCR upgrades and rollbacks, stop the bot, select/pull the images,
+and start and wait for the service containers before running the authenticated
+setup check. Run that check with `--no-deps` and start the bot only on success.
+Keep all overlays and the project name consistent across the entire sequence.
+
+## Public security reporting
+
+Use the repository's GitHub private vulnerability-reporting form linked from
+`SECURITY.md`. GitHub's repository API confirmed that private reporting was
+enabled on 2026-12-13.
+
 ## Public release baseline
 
 `v0.3.0` is the first public release; qBittorrent 5.x is required for controls

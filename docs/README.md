@@ -12,6 +12,7 @@ Commands in current guides run from the repository root.
 - [Optional FlareSolverr](deployment/flaresolverr.md)
 - [Image inputs](deployment/images.md)
 - [GHCR images and registry overlays](deployment/registry.md)
+- [Report a vulnerability privately](../SECURITY.md)
 
 ## Develop and release
 

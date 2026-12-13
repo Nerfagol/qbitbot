@@ -20,10 +20,12 @@ link alone does not prove anonymous availability. See [GitHub's visibility instr
 
 ## Use release images
 
-Registry overlays require **Docker Compose2.24.4+**. Run from this checkout's
-root, after following the English/Russian setup guide for private `.env`,
-`bot.env`, download ownership and indexer configuration. Default Compose still
-builds from source. The overlays remove builds and preserve service settings,
+Registry overlays require **Docker Compose 2.24.4+**. Run from the repository root.
+Prepare private settings using the [English](../setup.en.md) or
+[Russian](../setup.ru.md) guide. For a new bundled stack, prepare the settings
+files and download directory first. Start qBittorrent and Jackett below, then
+configure credentials and indexers in their web interfaces.
+Default Compose still builds from source. The overlays remove builds and preserve service settings,
 project and volume names; keep any existing explicit project name on every command.
 The current overlays and `.env.example` select `0.5.1`. In an existing checkout
 or a checkout of the `v0.5.1` tag, set `QBITBOT_VERSION=0.5.1` in Compose's `.env`
@@ -43,43 +45,108 @@ asset records current references; its original manifest remains historical evide
 The three former companion packages were deleted after verified migration and
 explicit owner approval. Their old pull URLs no longer work.
 
-Bundled services:
+Copy the function for your deployment mode into a POSIX shell such as Bash.
+Run the remaining commands in that same shell. If you already use an explicit
+Compose project name, add its `-p` option to the function.
+
+### Bundled services
 
 ```sh
-docker compose -f compose.yaml -f deploy/compose.ghcr.yaml pull
-docker compose -f compose.yaml -f deploy/compose.ghcr.yaml up -d --no-build qbittorrent jackett
-docker compose -f compose.yaml -f deploy/compose.ghcr.yaml run --rm --no-deps bot python -m qbitbot.cli.setup_check
-docker compose -f compose.yaml -f deploy/compose.ghcr.yaml up -d --no-build bot
+compose_release() {
+  docker compose -f compose.yaml \
+    -f deploy/compose.ghcr.yaml "$@"
+}
 ```
 
-Bot only, connecting to existing services:
+### Bot only
 
 ```sh
-docker compose --project-directory . -f deploy/compose.bot-only.yaml -f deploy/compose.bot-only.ghcr.yaml pull
-docker compose --project-directory . -f deploy/compose.bot-only.yaml -f deploy/compose.bot-only.ghcr.yaml run --rm --no-deps bot python -m qbitbot.cli.setup_check
-docker compose --project-directory . -f deploy/compose.bot-only.yaml -f deploy/compose.bot-only.ghcr.yaml up -d --no-build
+compose_release() {
+  docker compose --project-directory . \
+    -f deploy/compose.bot-only.yaml \
+    -f deploy/compose.bot-only.ghcr.yaml "$@"
+}
 ```
 
-For the optional solver, use all four files on every command:
+### Bundled services with FlareSolverr
 
 ```sh
-docker compose -f compose.yaml -f deploy/compose.flaresolverr.yaml -f deploy/compose.ghcr.yaml -f deploy/compose.flaresolverr.ghcr.yaml pull
-docker compose -f compose.yaml -f deploy/compose.flaresolverr.yaml -f deploy/compose.ghcr.yaml -f deploy/compose.flaresolverr.ghcr.yaml up -d --no-build flaresolverr jackett
+compose_release() {
+  docker compose -f compose.yaml \
+    -f deploy/compose.flaresolverr.yaml \
+    -f deploy/compose.ghcr.yaml \
+    -f deploy/compose.flaresolverr.ghcr.yaml "$@"
+}
 ```
 
-Then run the setup check and start the bot with that same four-file command.
-Restarting Jackett invokes its one startup warm-up; bot-only restarts do not.
-No periodic tracker warm-up is added.
+### First start
+
+For either bundled mode, pull the images and wait for the services to be healthy.
+With FlareSolverr enabled, add `flaresolverr` to the service list after `jackett`.
+
+```sh
+compose_release pull &&
+  compose_release up -d --no-build --wait --wait-timeout 150 \
+    qbittorrent jackett
+```
+
+Once that succeeds, configure the bundled services and fill `bot.env` as described
+in the [setup guide](../setup.en.md#bundled-bot-qbittorrent-and-jackett). For the
+solver, set its [API URL in Jackett](flaresolverr.md#bundled-stack). In bot-only
+mode, leave your existing service containers running, configure `bot.env`, and
+run `compose_release pull` before continuing.
+
+Run the authenticated setup check and start the bot only if it succeeds.
+
+```sh
+compose_release run --rm --no-deps bot \
+  python -m qbitbot.cli.setup_check &&
+  compose_release up -d --no-build --no-deps bot
+```
+
+Open `/start` in Telegram and verify Search, Downloads, and Health.
 
 ## Upgrade and rollback
 
 Back up private service configuration and all three bot databases using the
-[offline/verified backup procedure](../backup.en.md) first. Stop the existing bot
-before replacement, preserve project/volume/network/download identity and retain
-previous images. Select the new version, pull, run the setup check, then recreate
-the affected services. Never use `down -v` or change state ownership at startup.
-For rollback, select the retained previous version/digest with the same mounts;
-database snapshot restoration is a separate explicit operation.
+[offline/verified backup procedure](../backup.en.md) first. Keep the same Compose
+project, volumes, networks, and download directory. Retain the previous images and
+set `QBITBOT_VERSION` to the desired version in `.env`.
+
+For either bundled mode, use the function above for that mode. Compose recreates
+services whose image or configuration changed. Wait for those containers to be
+healthy before authenticating to them. With FlareSolverr enabled, add
+`flaresolverr` to the service list after `jackett` and before `&&`.
+
+```sh
+compose_release stop bot &&
+  compose_release pull &&
+  compose_release up -d --no-build --wait --wait-timeout 150 \
+    qbittorrent jackett &&
+  compose_release run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  compose_release up -d --no-build --no-deps bot
+```
+
+In bot-only mode the existing qBittorrent and Jackett services stay running.
+
+```sh
+compose_release stop bot &&
+  compose_release pull &&
+  compose_release run --rm --no-deps bot \
+    python -m qbitbot.cli.setup_check &&
+  compose_release up -d --no-build --no-deps bot
+```
+
+If any step fails, resolve it before starting the bot. Verify Search, Downloads,
+and Health in Telegram after the upgrade. A recreated Jackett container runs its
+startup warm-up once. Retain the named volumes and existing ownership.
+`docker compose down -v` deletes named volumes.
+
+For rollback, set `QBITBOT_VERSION` to the previous version. If you use digest
+overrides, restore the previous overrides. Keep the same mounts and repeat the
+sequence. If the previous images are already available locally, omit the pull
+line. Restoring a database snapshot is a separate operation.
 
 For a private custom deployment, image references can be pinned to the published
 manifest digest (`image@sha256:...`) instead of a version tag. Verify the pulled

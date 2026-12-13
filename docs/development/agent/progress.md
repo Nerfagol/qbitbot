@@ -1,5 +1,21 @@
 # Project Progress
 
+## 2026-12-13 — Applied the repository-polish audit
+
+- Based on `11ab997`. The registry guide waits for replacement services before
+  authenticated verification. The English/Russian setup and registry examples
+  start the bot only after a successful check. The image guide distinguishes
+  the v0.5.1 snapshot from historical scan results.
+- Added the security policy and enabled private vulnerability reporting for the
+  public repository. Verified the setting through the API and the signed-out
+  advisory page's report link.
+- Confirmed all 21 Alpine pins against the release recipes. Local Chromium
+  previews fit at 390 and 1280 CSS pixels. Compose parsed all three registry
+  modes. 56 shell scenarios exercised success and failure paths. The live
+  disposable upgrade was unavailable because the host had no Docker daemon.
+- `make check` passed all 686 tests with umask `0077`. The state-permission suite
+  also passed with `0022`. Changes are in the local working tree.
+
 ## 2026-12-12 — Published immutable GHCR images for v0.5.1
 
 - Exact source `f58ed12` passed all four main workflows after
