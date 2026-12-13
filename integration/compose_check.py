@@ -206,7 +206,7 @@ def check(docker="docker", context=None):
             "src/qbitbot/cli/private.env",
             "src/qbitbot/clients/private.env",
             "src/qbitbot/locales/private.env",
-            "docs/development/agent/memory.md",
+            ".ai/qbitbot-project-notes/agent/private-canary.txt",
             "docs/archive/private-canary.txt",
             "deploy/private.env",
             "deploy/docker/flaresolverr/private.env",

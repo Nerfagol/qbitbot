@@ -15,7 +15,7 @@ Python 3.12 Telegram bot using Jackett search and qBittorrent downloads.
 - `tests/`: offline tests with synthetic data; `integration/`: disposable Docker checks.
 - `deploy/`: all image recipes and optional Compose variants; use root context.
 - `config/`, `requirements/`: public templates and reviewed dependency locks.
-- `docs/`: indexed guides; development/agent notes and historical archive.
+- `docs/`: indexed public guides and historical reports.
 
 The runtime package lives under src/qbitbot; development uses an editable install
 and container/runtime verification uses a regular wheel install. Keep executable
@@ -79,10 +79,14 @@ and on changes; zero findings is dated evidence, not blanket security assurance.
 
 ## Agent workflow
 
-Before substantial work, read this file, `docs/development/agent/memory.md`, recent relevant `docs/development/agent/progress.md`
-entries and the actual source/configuration. Source, tests and Git history outrank
-memory. Follow established conventions and verify assumptions. Do not silently change
-architecture or claim completion without implementation and reasonable verification.
-After substantial work, curate durable discoveries in `docs/development/agent/memory.md`, append a dated
-newest-first handoff in `docs/development/agent/progress.md`, and update this guide only when persistent
-instructions change. Do not update these files mechanically for trivial edits.
+Before substantial work, read this file and the relevant source and configuration.
+If present, read `.ai/qbitbot-project-notes/agent/memory.md` and relevant recent
+entries in `.ai/qbitbot-project-notes/agent/progress.md`. Source, tests and Git
+history outrank notes. Follow established conventions and verify assumptions.
+Do not silently change architecture or claim completion without implementation
+and reasonable verification.
+
+Keep working plans and notes under the Git-ignored `.ai/` directory. After
+substantial work, record durable discoveries and a dated, newest-first handoff in
+the local notes. Update this guide only when persistent contributor instructions
+change.

@@ -18,6 +18,7 @@ backups/
 *.log
 .verification/
 .superpowers/
+/.ai/
 
 build/
 dist/
